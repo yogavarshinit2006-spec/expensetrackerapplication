@@ -1,0 +1,25 @@
+{% extends "reports/base.html" %}
+{% block title %}Monthly report{% endblock %}
+{% block content %}
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end gap-3 mb-4">
+    <div><p class="text-uppercase small fw-bold mb-2" style="color:#6558d3;letter-spacing:.1em">Period summary</p><h1 class="page-heading h2 mb-1">Monthly report</h1><p class="page-subtitle mb-0">A simple income and expense summary for your selected month.</p></div>
+</div>
+{% if expense_message or income_message %}<div class="notice p-3 mb-4"><div class="fw-semibold mb-1"><i class="bi bi-info-circle me-1"></i>Transaction data connection</div><div class="small">{% if expense_message %}<div>{{ expense_message }}</div>{% endif %}{% if income_message %}<div>{{ income_message }}</div>{% endif %}</div></div>{% endif %}
+<section class="card filter-card p-3 p-lg-4 mb-4">
+    <form method="get" class="row g-3 align-items-end">
+        <div class="col-sm-4 col-lg-3"><label class="form-label small fw-semibold" for="{{ form.month.id_for_label }}">Month</label>{{ form.month }}{{ form.month.errors }}</div>
+        <div class="col-sm-4 col-lg-3"><label class="form-label small fw-semibold" for="{{ form.year.id_for_label }}">Year</label>{{ form.year }}{{ form.year.errors }}</div>
+        <div class="col-sm-4 col-lg-6 d-flex gap-2">
+            <button class="btn btn-primary" type="submit"><i class="bi bi-calendar-check me-1"></i> View report</button>
+            <button class="btn btn-outline-secondary" type="submit" name="format" value="pdf"><i class="bi bi-file-earmark-pdf me-1"></i> PDF</button>
+            <button class="btn btn-outline-secondary" type="submit" name="format" value="xlsx"><i class="bi bi-file-earmark-spreadsheet me-1"></i> Excel</button>
+        </div>
+    </form>
+</section>
+<section class="card overflow-hidden">
+    <div class="p-3 p-lg-4 border-bottom"><h2 class="h5 fw-bold mb-1">Monthly totals</h2><div class="small muted">Totals for {{ period_label }}.</div></div>
+    <div class="table-responsive"><table class="table"><thead><tr><th class="ps-4">Month</th><th class="text-end">Total expenses</th><th class="text-end">Total income</th><th class="text-end pe-4">Balance</th></tr></thead><tbody>
+        <tr><td class="ps-4 fw-semibold">{{ period_label }}</td><td class="text-end">₹{{ total_expenses|floatformat:2 }}</td><td class="text-end">₹{{ total_income|floatformat:2 }}</td><td class="text-end pe-4 fw-semibold">₹{{ balance|floatformat:2 }}</td></tr>
+    </tbody></table></div>
+</section>
+{% endblock %}

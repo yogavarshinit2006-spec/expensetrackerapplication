@@ -1,0 +1,69 @@
+{% extends "reports/base.html" %}
+{% block title %}Reports overview{% endblock %}
+{% block content %}
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end gap-3 mb-4">
+    <div>
+        <p class="text-uppercase small fw-bold mb-2" style="color:#6558d3;letter-spacing:.1em">Your finances at a glance</p>
+        <h1 class="page-heading h2 mb-1">Reports overview</h1>
+        <p class="page-subtitle mb-0">A clear summary of your recorded income and expenses.</p>
+    </div>
+    <div class="d-flex gap-2">
+        <a class="btn btn-outline-secondary" href="{% url 'reports:download_report' 'dashboard' %}?format=pdf"><i class="bi bi-file-earmark-pdf me-1"></i> PDF</a>
+        <a class="btn btn-primary" href="{% url 'reports:download_report' 'dashboard' %}?format=xlsx"><i class="bi bi-file-earmark-spreadsheet me-1"></i> Excel</a>
+    </div>
+</div>
+
+{% if expense_message or income_message %}
+<div class="notice p-3 mb-4">
+    <div class="fw-semibold mb-1"><i class="bi bi-info-circle me-1"></i> Transaction data connection</div>
+    <div class="small">
+        {% if expense_message %}<div>{{ expense_message }}</div>{% endif %}
+        {% if income_message %}<div>{{ income_message }}</div>{% endif %}
+        Reports will populate automatically when those transaction models are available.
+    </div>
+</div>
+{% endif %}
+
+<div class="row g-3 g-lg-4 mb-4">
+    <div class="col-md-4">
+        <section class="card metric-card p-4">
+            <div class="d-flex justify-content-between align-items-start mb-3">
+                <span class="small muted fw-semibold">Total expenses</span>
+                <span class="metric-icon" style="background:#fff0ee;color:#df665d"><i class="bi bi-arrow-up-right"></i></span>
+            </div>
+            <div class="metric-value">₹{{ total_expenses|floatformat:2 }}</div>
+            <div class="small muted mt-1">{{ expense_count }} recorded transactions</div>
+        </section>
+    </div>
+    <div class="col-md-4">
+        <section class="card metric-card p-4">
+            <div class="d-flex justify-content-between align-items-start mb-3">
+                <span class="small muted fw-semibold">Total income</span>
+                <span class="metric-icon" style="background:#e8f8f1;color:#27966a"><i class="bi bi-arrow-down-left"></i></span>
+            </div>
+            <div class="metric-value">₹{{ total_income|floatformat:2 }}</div>
+            <div class="small muted mt-1">{{ income_count }} recorded transactions</div>
+        </section>
+    </div>
+    <div class="col-md-4">
+        <section class="card metric-card p-4">
+            <div class="d-flex justify-content-between align-items-start mb-3">
+                <span class="small muted fw-semibold">Balance</span>
+                <span class="metric-icon" style="background:#efedff;color:#6558d3"><i class="bi bi-wallet"></i></span>
+            </div>
+            <div class="metric-value">₹{{ balance|floatformat:2 }}</div>
+            <div class="small muted mt-1">Income minus expenses</div>
+        </section>
+    </div>
+</div>
+
+<section class="card p-4">
+    <h2 class="h5 fw-bold mb-1">Explore reports</h2>
+    <p class="small muted mb-3">Choose a report to filter and review your transactions.</p>
+    <div class="row g-3">
+        <div class="col-md-4"><a class="text-decoration-none" href="{% url 'reports:expense_report' %}"><div class="border rounded-3 p-3 h-100"><div class="fw-semibold text-dark">All expenses <i class="bi bi-arrow-up-right float-end"></i></div><div class="small muted mt-2">Filter transactions by date, category, or description.</div></div></a></div>
+        <div class="col-md-4"><a class="text-decoration-none" href="{% url 'reports:monthly_report' %}"><div class="border rounded-3 p-3 h-100"><div class="fw-semibold text-dark">Monthly report <i class="bi bi-arrow-up-right float-end"></i></div><div class="small muted mt-2">Review income, expenses, and balance for a month.</div></div></a></div>
+        <div class="col-md-4"><a class="text-decoration-none" href="{% url 'reports:category_report' %}"><div class="border rounded-3 p-3 h-100"><div class="fw-semibold text-dark">Category report <i class="bi bi-arrow-up-right float-end"></i></div><div class="small muted mt-2">View the total recorded for a selected category.</div></div></a></div>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,21 @@
+{% extends "reports/base.html" %}
+{% block title %}Category report{% endblock %}
+{% block content %}
+<div class="mb-4"><p class="text-uppercase small fw-bold mb-2" style="color:#6558d3;letter-spacing:.1em">Expense breakdown</p><h1 class="page-heading h2 mb-1">Category report</h1><p class="page-subtitle mb-0">See the recorded total for one expense category.</p></div>
+{% if expense_message %}<div class="notice p-3 mb-4"><i class="bi bi-info-circle me-1"></i>{{ expense_message }} Categories will appear when the expense app is connected.</div>{% endif %}
+<section class="card filter-card p-3 p-lg-4 mb-4">
+    <form method="get" class="row g-3 align-items-end">
+        <div class="col-md-6"><label class="form-label small fw-semibold" for="{{ form.category.id_for_label }}">Category</label>{{ form.category }}{{ form.category.errors }}</div>
+        <div class="col-md-6 d-flex gap-2">
+            <button class="btn btn-primary" type="submit"><i class="bi bi-search me-1"></i> View total</button>
+            <button class="btn btn-outline-secondary" type="submit" name="format" value="pdf"><i class="bi bi-file-earmark-pdf me-1"></i> PDF</button>
+            <button class="btn btn-outline-secondary" type="submit" name="format" value="xlsx"><i class="bi bi-file-earmark-spreadsheet me-1"></i> Excel</button>
+        </div>
+    </form>
+</section>
+<section class="card overflow-hidden">
+    <div class="p-3 p-lg-4 border-bottom"><h2 class="h5 fw-bold mb-1">Category total</h2><div class="small muted">{% if result_category %}{{ result_category }}{% else %}Choose a category above to view its total.{% endif %}</div></div>
+    {% if result_category %}<div class="table-responsive"><table class="table"><thead><tr><th class="ps-4">Category</th><th>Transactions</th><th class="text-end pe-4">Total expenses</th></tr></thead><tbody><tr><td class="ps-4 fw-semibold">{{ result_category }}</td><td>{{ count }}</td><td class="text-end pe-4 fw-semibold">₹{{ total|floatformat:2 }}</td></tr></tbody></table></div>
+    {% else %}<div class="empty-state"><div class="empty-icon"><i class="bi bi-tags"></i></div><h3 class="h6 fw-bold text-dark">Select a category</h3><p class="small mb-0">{% if expense_message %}Category data is unavailable until the expense app is connected.{% else %}Choose a category to see its total.{% endif %}</p></div>{% endif %}
+</section>
+{% endblock %}
