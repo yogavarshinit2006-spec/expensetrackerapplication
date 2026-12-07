@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Expense Tracker{% endblock %}</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 0; background: #f5f7fb; color: #172033; }
+        .container { max-width: 1100px; margin: 0 auto; padding: 24px; }
+        nav { background: #172033; padding: 14px 24px; }
+        nav a { color: white; text-decoration: none; margin-right: 18px; }
+        .card { background: white; border-radius: 10px; padding: 18px; margin-bottom: 18px; box-shadow: 0 2px 10px #dfe4ec; }
+        .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { text-align: left; padding: 10px; border-bottom: 1px solid #e8edf4; }
+        input, select, textarea { width: 100%; box-sizing: border-box; padding: 9px; margin: 4px 0 12px; }
+        .button { display: inline-block; border: 0; border-radius: 6px; padding: 9px 14px; background: #3d6df2; color: white; text-decoration: none; }
+        .danger { background: #d84a4a; }
+        .messages { padding: 10px; background: #dff4e7; border-radius: 6px; }
+        @media (max-width: 700px) { .grid { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+    <nav><a href="{% url 'expense:dashboard' %}">Expenses</a><a href="{% url 'expense:create' %}">Add expense</a></nav>
+    <main class="container">
+        {% if messages %}{% for message in messages %}<div class="messages">{{ message }}</div>{% endfor %}{% endif %}
+        {% block content %}{% endblock %}
+    </main>
+</body>
+</html>
