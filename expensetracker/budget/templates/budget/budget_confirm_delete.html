@@ -1,0 +1,19 @@
+{% extends "budget/base.html" %}
+
+{% block title %}Delete Budget{% endblock %}
+{% block content %}
+<!-- Destructive changes require explicit confirmation via POST. -->
+<div class="form-wrap">
+    <div class="panel-card text-center">
+        <div class="delete-icon" aria-hidden="true">!</div>
+        <h1 class="section-title">Delete budget?</h1>
+        <p class="text-secondary">Are you sure you want to delete this budget?</p>
+        <p class="fw-semibold">{{ budget.category }} · {{ budget.month|stringformat:"02d" }}/{{ budget.year }} · ${{ budget.amount|floatformat:2 }}</p>
+        <form method="post" class="d-flex justify-content-center gap-2 mt-4">
+            {% csrf_token %}
+            <button class="btn btn-danger" type="submit">Yes, delete budget</button>
+            <a class="btn btn-outline-secondary" href="{% url 'budget:budget_detail' budget.pk %}">Cancel</a>
+        </form>
+    </div>
+</div>
+{% endblock %}

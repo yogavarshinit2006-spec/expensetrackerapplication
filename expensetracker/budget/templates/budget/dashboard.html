@@ -1,0 +1,95 @@
+{% extends "budget/base.html" %}
+
+{% block title %}Budget Dashboard{% endblock %}
+{% block content %}
+<!-- Monthly overview and spending alerts. -->
+<div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+    <div>
+        <p class="eyebrow mb-1">YOUR MONTHLY PLAN</p>
+        <h1 class="page-title mb-0">{{ month_name }} {{ year }}</h1>
+    </div>
+    <form method="get" class="d-flex gap-2">
+        <label class="visually-hidden" for="dashboardMonth">Month</label>
+        <select class="form-select" id="dashboardMonth" name="month">
+            {% for number in months %}
+                <option value="{{ number }}" {% if month == number %}selected{% endif %}>{{ number|stringformat:"02d" }}</option>
+            {% endfor %}
+        </select>
+        <label class="visually-hidden" for="dashboardYear">Year</label>
+        <select class="form-select" id="dashboardYear" name="year">
+            {% for value in years %}
+                <option value="{{ value }}" {% if year == value %}selected{% endif %}>{{ value }}</option>
+            {% endfor %}
+        </select>
+        <button class="btn btn-success" type="submit">Apply</button>
+    </form>
+</div>
+{% if not spending_available %}
+    <div class="alert alert-warning">Expense data is not connected yet. Spent totals and budget usage will appear after the expense app is installed and provides its Expense model.</div>
+{% endif %}
+{% for budget in budgets %}
+    {% if budget.alert_message %}
+        <div class="alert {% if budget.status_key == 'over' %}alert-danger{% else %}alert-warning{% endif %}" role="alert">
+            <strong>{{ budget.category }}:</strong> {{ budget.alert_message }}
+        </div>
+    {% endif %}
+{% endfor %}
+<section class="row g-3 mb-4">
+    <div class="col-md-6 col-xl-3"><div class="summary-card"><span class="summary-label">Monthly budget</span><strong>${{ budget_total|floatformat:2 }}</strong><small>Planned for this month</small></div></div>
+    <div class="col-md-6 col-xl-3"><div class="summary-card"><span class="summary-label">Total spent</span><strong>{% if spending_available %}${{ spent_total|floatformat:2 }}{% else %}—{% endif %}</strong><small>Across budget categories</small></div></div>
+    <div class="col-md-6 col-xl-3"><div class="summary-card"><span class="summary-label">Remaining</span><strong>{% if spending_available %}${{ remaining_total|floatformat:2 }}{% else %}—{% endif %}</strong><small>Budget minus spending</small></div></div>
+    <div class="col-md-6 col-xl-3"><div class="summary-card"><span class="summary-label">Overall used</span><strong>{% if spending_available %}{{ used_percent|floatformat:1 }}%{% else %}—{% endif %}</strong><small>Monthly budget progress</small></div></div>
+</section>
+<section class="row g-4">
+    <div class="col-lg-7">
+        <div class="panel-card h-100">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <div><p class="eyebrow mb-1">MONTHLY OVERVIEW</p><h2 class="section-title mb-0">Budget vs spent</h2></div>
+                <a class="btn btn-sm btn-outline-success" href="{% url 'budget:budget_list' %}">All budgets</a>
+            </div>
+            {% if budgets %}
+                {% for budget in budgets %}
+                    <div class="progress-entry">
+                        <div class="d-flex justify-content-between mb-2"><span class="fw-semibold">{{ budget.category }}</span><span class="text-secondary">{% if spending_available %}${{ budget.spent_amount|floatformat:2 }} / ${{ budget.amount|floatformat:2 }}{% else %}Spend unavailable{% endif %}</span></div>
+                        {% if spending_available %}
+                            <div class="progress" role="progressbar" aria-label="{{ budget.category }} budget used" aria-valuenow="{{ budget.used_percent|floatformat:0 }}" aria-valuemin="0" aria-valuemax="100">
+                                <div class="progress-bar {% if budget.status_key == 'over' %}bg-danger{% elif budget.status_key == 'near' %}bg-warning{% else %}bg-success{% endif %}" style="width: {{ budget.used_percent|floatformat:0 }}%; max-width: 100%"></div>
+                            </div>
+                        {% else %}<div class="progress"><div class="progress-bar bg-secondary" style="width: 0%"></div></div>{% endif %}
+                    </div>
+                {% endfor %}
+            {% else %}
+                <div class="empty-state"><p class="mb-3">No budgets have been created for this month.</p><a class="btn btn-success" href="{% url 'budget:budget_create' %}">Create your first budget</a></div>
+            {% endif %}
+        </div>
+    </div>
+    <div class="col-lg-5">
+        <div class="panel-card h-100">
+            <p class="eyebrow mb-1">CATEGORY BREAKDOWN</p><h2 class="section-title">Plan and actual</h2>
+            {% if budgets and spending_available %}<canvas id="dashboardChart" aria-label="Budget compared with actual spending by category"></canvas>
+            {% elif not spending_available %}<p class="text-secondary mb-0">The chart will be available when Expense data is connected.</p>
+            {% else %}<p class="text-secondary mb-0">Create a budget to see your monthly chart.</p>{% endif %}
+        </div>
+    </div>
+</section>
+{% endblock %}
+{% block scripts %}
+{% if budgets and spending_available %}
+{{ chart_labels|json_script:"chart-labels" }}
+{{ chart_budgets|json_script:"chart-budgets" }}
+{{ chart_spending|json_script:"chart-spending" }}
+<script>
+    const labels = JSON.parse(document.getElementById("chart-labels").textContent);
+    const planned = JSON.parse(document.getElementById("chart-budgets").textContent);
+    const actual = JSON.parse(document.getElementById("chart-spending").textContent);
+    new Chart(document.getElementById("dashboardChart"), {
+        type: "bar",
+        data: { labels, datasets: [
+            { label: "Budget", data: planned, backgroundColor: "#b9e6cf", borderRadius: 6 },
+            { label: "Spent", data: actual, backgroundColor: "#20865a", borderRadius: 6 }
+        ] },
+        options: { responsive: true, scales: { y: { beginAtZero: true } } }
+    });
+</script>
+{% endif %}
+{% endblock %}
