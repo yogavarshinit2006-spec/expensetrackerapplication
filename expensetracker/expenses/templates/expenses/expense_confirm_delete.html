@@ -1,0 +1,11 @@
+{% extends 'expenses/base.html' %}
+{% block title %}Delete {{ expense.title }} · Pennywise{% endblock %}
+{% block breadcrumb %}<a href="{% url 'expenses:dashboard' %}">Expenses</a> <span>/</span> Delete{% endblock %}
+{% block content %}
+<section class="page-heading"><div><div class="eyebrow">REMOVE TRANSACTION</div><h1>Delete expense</h1><p class="subtitle">This action can't be undone.</p></div></section>
+<section class="panel delete-panel">
+    <div class="delete-icon">!</div><h2>Delete “{{ expense.title }}”?</h2>
+    <p>This {{ expense.get_category_display|lower }} expense of <strong>₹{{ expense.amount|floatformat:2 }}</strong> will be permanently removed.</p>
+    <form method="post">{% csrf_token %}<a class="button button-outline" href="{% url 'expenses:detail' expense.pk %}">Keep expense</a><button class="button button-danger" type="submit">Yes, delete</button></form>
+</section>
+{% endblock %}

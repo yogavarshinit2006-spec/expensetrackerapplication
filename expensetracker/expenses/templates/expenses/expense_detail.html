@@ -1,0 +1,20 @@
+{% extends 'expenses/base.html' %}
+{% block title %}{{ expense.title }} · Pennywise{% endblock %}
+{% block breadcrumb %}<a href="{% url 'expenses:dashboard' %}">Expenses</a> <span>/</span> Details{% endblock %}
+{% block content %}
+<section class="page-heading">
+    <div><div class="eyebrow">TRANSACTION DETAILS</div><h1>{{ expense.title }}</h1><p class="subtitle">{{ expense.date|date:'l, F j, Y' }}</p></div>
+    <div class="heading-actions"><a class="button button-outline" href="{% url 'expenses:update' expense.pk %}">Edit expense</a><a class="button button-danger-outline" href="{% url 'expenses:delete' expense.pk %}">Delete</a></div>
+</section>
+<section class="panel detail-panel">
+    <div class="detail-amount"><span>AMOUNT SPENT</span><strong>₹{{ expense.amount|floatformat:2 }}</strong></div>
+    <dl class="detail-grid">
+        <div><dt>Category</dt><dd><span class="category-pill pill-{{ expense.category }}">{{ expense.get_category_display }}</span></dd></div>
+        <div><dt>Payment method</dt><dd>{{ expense.get_payment_method_display }}</dd></div>
+        <div><dt>Merchant</dt><dd>{{ expense.merchant|default:'—' }}</dd></div>
+        <div><dt>Recorded</dt><dd>{{ expense.created_at|date:'M j, Y · g:i a' }}</dd></div>
+        <div class="detail-wide"><dt>Notes</dt><dd class="notes-value">{{ expense.notes|default:'No notes added.'|linebreaksbr }}</dd></div>
+    </dl>
+    <a class="back-link" href="{% url 'expenses:dashboard' %}">← Back to expenses</a>
+</section>
+{% endblock %}

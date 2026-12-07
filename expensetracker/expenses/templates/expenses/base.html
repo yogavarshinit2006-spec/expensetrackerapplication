@@ -1,0 +1,45 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Expenses · Pennywise{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'expenses/styles.css' %}">
+</head>
+<body>
+    <aside class="sidebar">
+        <a class="brand" href="{% url 'expenses:dashboard' %}">
+            <span class="brand-mark">p.</span>
+            <span>Pennywise<small>PERSONAL FINANCE</small></span>
+        </a>
+        <div class="nav-label">WORKSPACE</div>
+        <nav>
+            <a class="nav-link active" href="{% url 'expenses:dashboard' %}">
+                <span class="nav-icon">◫</span> Expenses
+            </a>
+            <span class="nav-link nav-muted" title="Part of the larger expense tracker project">
+                <span class="nav-icon">▤</span> Reports <span class="soon">SOON</span>
+            </span>
+        </nav>
+        <div class="sidebar-bottom">
+            <span class="avatar">E</span>
+            <span class="profile-label">Expense workspace<small>Expense module</small></span>
+            <span class="online-dot" title="Workspace ready"></span>
+        </div>
+    </aside>
+    <main class="main">
+        <header class="topbar">
+            <div class="breadcrumb">Workspace <span>/</span> <strong>{% block breadcrumb %}Expenses{% endblock %}</strong></div>
+            <a class="button button-primary button-small" href="{% url 'expenses:create' %}"><span>＋</span> Add expense</a>
+        </header>
+        {% if messages %}
+            <div class="messages">
+                {% for message in messages %}<div class="message {{ message.tags }}">{{ message }}</div>{% endfor %}
+            </div>
+        {% endif %}
+        {% block content %}{% endblock %}
+        <footer class="footer">Pennywise <span>·</span> Expense tracking, made clear.</footer>
+    </main>
+</body>
+</html>

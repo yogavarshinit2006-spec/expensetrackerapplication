@@ -1,0 +1,92 @@
+{% extends 'expenses/base.html' %}
+{% block title %}Expenses · Pennywise{% endblock %}
+{% block content %}
+<section class="page-heading">
+    <div>
+        <div class="eyebrow">YOUR MONEY, IN FOCUS</div>
+        <h1>Expenses</h1>
+        <p class="subtitle">Keep every spend in sight. Small steps make a big difference.</p>
+    </div>
+    <a class="button button-outline" href="{% url 'expenses:export' %}{% if request.GET %}?{{ request.GET.urlencode }}{% endif %}"><span>↧</span> Export CSV</a>
+</section>
+
+<section class="stats-grid" aria-label="Expense summary">
+    <article class="stat-card stat-highlight">
+        <div class="stat-top"><span class="stat-label">SPENT THIS MONTH</span><span class="stat-icon mint">↗</span></div>
+        <div class="stat-value"><span class="currency">₹</span>{{ month_total|floatformat:2 }}</div>
+        <div class="stat-foot"><span class="stat-note">{{ month_count }} transaction{{ month_count|pluralize }} this month</span></div>
+        <div class="stat-decoration"></div>
+    </article>
+    <article class="stat-card">
+        <div class="stat-top"><span class="stat-label">ALL EXPENSES</span><span class="stat-icon lavender">▤</span></div>
+        <div class="stat-value">{{ total_expenses }}</div>
+        <div class="stat-foot"><span class="stat-note">Records tracked</span></div>
+    </article>
+    <article class="stat-card">
+        <div class="stat-top"><span class="stat-label">TOP CATEGORY</span><span class="stat-icon peach">✳</span></div>
+        {% if top_category %}
+            <div class="stat-value stat-category">{{ top_category.label }}</div>
+            <div class="stat-foot"><span class="stat-note"><span class="currency">₹</span>{{ top_category.total|floatformat:2 }} this month</span></div>
+        {% else %}
+            <div class="stat-value stat-category">Not yet</div>
+            <div class="stat-foot"><span class="stat-note">Add an expense to get started</span></div>
+        {% endif %}
+    </article>
+</section>
+
+<section class="panel expense-panel">
+    <div class="panel-heading">
+        <div><h2>All transactions</h2><p>Browse and manage your expenses</p></div>
+        <span class="result-count">{{ page_obj.paginator.count }} found</span>
+    </div>
+    <form class="filters" method="get">
+        <label class="search-field"><span>⌕</span><input type="search" name="q" value="{{ filter_form.q.value|default:'' }}" placeholder="Search expenses..."></label>
+        <label class="filter-field"><span class="sr-only">Category</span>{{ filter_form.category }}</label>
+        <label class="filter-field date-filter"><span class="sr-only">From date</span>{{ filter_form.date_from }}</label>
+        <label class="filter-field date-filter"><span class="sr-only">To date</span>{{ filter_form.date_to }}</label>
+        <button class="button button-dark" type="submit">Filter</button>
+        {% if request.GET %}<a class="clear-link" href="{% url 'expenses:dashboard' %}">Clear</a>{% endif %}
+        {% if filter_form.errors %}<div class="filter-errors">{{ filter_form.errors }}</div>{% endif %}
+    </form>
+
+    {% if page_obj.object_list %}
+    <div class="table-wrap">
+        <table>
+            <thead><tr><th>TRANSACTION</th><th>CATEGORY</th><th>DATE</th><th>PAYMENT</th><th class="amount-cell">AMOUNT</th><th></th></tr></thead>
+            <tbody>
+            {% for expense in page_obj %}
+                <tr>
+                    <td><a class="expense-name" href="{% url 'expenses:detail' expense.pk %}"><span class="category-mark mark-{{ expense.category }}">•</span><span>{{ expense.title }}<small>{{ expense.merchant|default:'No merchant' }}</small></span></a></td>
+                    <td><span class="category-pill pill-{{ expense.category }}">{{ expense.get_category_display }}</span></td>
+                    <td class="muted-cell">{{ expense.date|date:'M j, Y' }}</td>
+                    <td class="muted-cell">{{ expense.get_payment_method_display }}</td>
+                    <td class="amount-cell amount-value">₹{{ expense.amount|floatformat:2 }}</td>
+                    <td><a class="row-arrow" href="{% url 'expenses:detail' expense.pk %}" aria-label="View {{ expense.title }}">↗</a></td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <div class="empty-icon">✳</div>
+        {% if request.GET %}
+            <h3>No matching expenses</h3><p>Try changing your search or filters.</p>
+            <a class="button button-outline" href="{% url 'expenses:dashboard' %}">Clear filters</a>
+        {% else %}
+            <h3>Your expense list is a blank canvas</h3><p>Add your first expense and start seeing where your money goes.</p>
+            <a class="button button-primary" href="{% url 'expenses:create' %}">＋ Add your first expense</a>
+        {% endif %}
+    </div>
+    {% endif %}
+    {% if page_obj.has_other_pages %}
+    <div class="pagination">
+        <span>Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+        <div>
+            {% if page_obj.has_previous %}<a href="?{% if pagination_query %}{{ pagination_query }}&amp;{% endif %}page={{ page_obj.previous_page_number }}">← Previous</a>{% endif %}
+            {% if page_obj.has_next %}<a href="?{% if pagination_query %}{{ pagination_query }}&amp;{% endif %}page={{ page_obj.next_page_number }}">Next →</a>{% endif %}
+        </div>
+    </div>
+    {% endif %}
+</section>
+{% endblock %}
