@@ -1,0 +1,27 @@
+{% extends "budget/base.html" %}
+
+{% block title %}{% if is_edit %}Edit Budget{% else %}Create Budget{% endif %}{% endblock %}
+{% block content %}
+<!-- The same validated form is used for both creating and editing a budget. -->
+<div class="form-wrap">
+    <p class="eyebrow mb-1">BUDGET PLANNING</p>
+    <h1 class="page-title mb-2">{% if is_edit %}Edit budget{% else %}Create a budget{% endif %}</h1>
+    <p class="text-secondary mb-4">Set a spending limit for one category and month.</p>
+    <form method="post" class="panel-card">
+        {% csrf_token %}
+        {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}
+        {% for field in form %}
+            <div class="mb-3">
+                <label class="form-label fw-semibold" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                {{ field }}
+                {% if field.help_text %}<div class="form-text">{{ field.help_text }}</div>{% endif %}
+                {% for error in field.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+            </div>
+        {% endfor %}
+        <div class="d-flex gap-2 pt-2">
+            <button type="submit" class="btn btn-success">{% if is_edit %}Save changes{% else %}Create budget{% endif %}</button>
+            <a class="btn btn-outline-secondary" href="{% if is_edit %}{% url 'budget:budget_detail' budget.pk %}{% else %}{% url 'budget:budget_list' %}{% endif %}">Cancel</a>
+        </div>
+    </form>
+</div>
+{% endblock %}
