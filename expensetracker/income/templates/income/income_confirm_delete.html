@@ -1,0 +1,22 @@
+{% extends "income/base.html" %}
+{% block title %}Delete income · Pocketwise{% endblock %}
+{% block content %}
+<section class="page-heading form-page-heading">
+    <div>
+        <p class="eyebrow"><span class="eyebrow-line"></span> INCOME HISTORY</p>
+        <h1>Delete income<span class="heading-period">.</span></h1>
+        <p class="subheading">Double-check before removing this record.</p>
+    </div>
+    <a class="button button-secondary" href="{% url 'income:dashboard' %}">← Back to income</a>
+</section>
+<section class="form-card delete-card">
+    <span class="delete-warning-icon">!</span>
+    <h2>Remove this income entry?</h2>
+    <p class="delete-copy">You’re about to delete <strong>{{ income.title }}</strong> for <strong>₹{{ income.amount|floatformat:2 }}</strong>. This can’t be undone.</p>
+    <form method="post" class="form-actions delete-actions">
+        {% csrf_token %}
+        <a class="button button-secondary" href="{% url 'income:dashboard' %}">Keep entry</a>
+        <button class="button button-danger" type="submit">Delete income</button>
+    </form>
+</section>
+{% endblock %}

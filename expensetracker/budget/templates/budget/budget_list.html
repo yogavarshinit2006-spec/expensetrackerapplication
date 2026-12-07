@@ -1,0 +1,51 @@
+{% extends "budget/base.html" %}
+
+{% block title %}Budget List{% endblock %}
+{% block content %}
+<!-- Filters and searchable list of all matching budgets. -->
+<div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+    <div><p class="eyebrow mb-1">YOUR PLAN</p><h1 class="page-title mb-0">Budgets</h1></div>
+    <a class="btn btn-success" href="{% url 'budget:budget_create' %}">+ Create budget</a>
+</div>
+{% if not spending_available %}
+    <div class="alert alert-warning">Expense data is not connected yet. Spend, remaining, status, and alerts will appear when the expense app is installed and provides its Expense model.</div>
+{% endif %}
+<div class="panel-card mb-4">
+    <form method="get" class="row g-3 align-items-end">
+        <div class="col-sm-6 col-lg-3"><label class="form-label" for="filterMonth">Month</label><select class="form-select" id="filterMonth" name="month"><option value="">All months</option>{% for number in months %}<option value="{{ number }}" {% if month == number %}selected{% endif %}>{{ number|stringformat:"02d" }}</option>{% endfor %}</select></div>
+        <div class="col-sm-6 col-lg-3"><label class="form-label" for="filterYear">Year</label><select class="form-select" id="filterYear" name="year"><option value="">All years</option>{% for value in years %}<option value="{{ value }}" {% if year == value %}selected{% endif %}>{{ value }}</option>{% endfor %}</select></div>
+        <div class="col-sm-8 col-lg-4"><label class="form-label" for="searchCategory">Search category</label><input class="form-control" id="searchCategory" name="q" value="{{ search_query }}" placeholder="e.g. Food"></div>
+        <div class="col-sm-4 col-lg-2 d-flex gap-2"><button class="btn btn-success flex-grow-1" type="submit">Filter</button><a class="btn btn-outline-secondary" href="{% url 'budget:budget_list' %}">Clear</a></div>
+    </form>
+</div>
+{% for budget in budgets %}
+    {% if budget.alert_message %}
+        <div class="alert {% if budget.status_key == 'over' %}alert-danger{% else %}alert-warning{% endif %}" role="alert"><strong>{{ budget.category }}:</strong> {{ budget.alert_message }}</div>
+    {% endif %}
+{% endfor %}
+<div class="panel-card p-0 overflow-hidden">
+    <div class="table-responsive">
+        <table class="table align-middle mb-0">
+            <thead><tr><th>Category</th><th>Month</th><th>Year</th><th>Budget</th><th>Spent</th><th>Remaining</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody>
+            {% for budget in budgets %}
+                <tr>
+                    <td class="fw-semibold">{{ budget.category }}</td><td>{{ budget.month|stringformat:"02d" }}</td><td>{{ budget.year }}</td>
+                    <td>${{ budget.amount|floatformat:2 }}</td>
+                    <td>{% if spending_available %}${{ budget.spent_amount|floatformat:2 }}{% else %}—{% endif %}</td>
+                    <td>{% if spending_available %}${{ budget.remaining_amount|floatformat:2 }}{% else %}—{% endif %}</td>
+                    <td><span class="badge status-badge status-{{ budget.status_key }}">{{ budget.status_label }}</span></td>
+                    <td class="text-nowrap">
+                        <a class="btn btn-sm btn-outline-success" href="{% url 'budget:budget_detail' budget.pk %}">Details</a>
+                        <a class="btn btn-sm btn-outline-secondary" href="{% url 'budget:budget_edit' budget.pk %}">Edit</a>
+                        <a class="btn btn-sm btn-outline-danger" href="{% url 'budget:budget_delete' budget.pk %}">Delete</a>
+                    </td>
+                </tr>
+            {% empty %}
+                <tr><td class="text-center text-secondary py-5" colspan="8">No budgets match these filters.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
