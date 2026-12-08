@@ -1,0 +1,41 @@
+{% extends "user/base.html" %}
+{% block title %}My account · Pocketwise{% endblock %}
+{% block content %}
+<section class="page-shell">
+    <div class="page-heading">
+        <span class="eyebrow"><span class="eyebrow-dot"></span> ACCOUNT SETTINGS</span>
+        <h1>Your personal <em>space.</em></h1>
+        <p>Manage your details and keep your account up to date.</p>
+    </div>
+    <div class="profile-layout">
+        <section class="profile-card">
+            <div class="profile-avatar">{{ user.first_name|default:user.username|first|upper }}</div>
+            <div class="profile-intro">
+                <span class="panel-kicker">POCKETWISE MEMBER</span>
+                <h2>{{ user.get_full_name|default:user.username }}</h2>
+                <p>@{{ user.username }}</p>
+            </div>
+            <dl class="profile-details">
+                <div><dt>Email address</dt><dd>{{ user.email|default:"Not added yet" }}</dd></div>
+                <div><dt>First name</dt><dd>{{ user.first_name|default:"Not added yet" }}</dd></div>
+                <div><dt>Last name</dt><dd>{{ user.last_name|default:"Not added yet" }}</dd></div>
+                <div><dt>Member since</dt><dd>{{ user.date_joined|date:"F j, Y" }}</dd></div>
+            </dl>
+            <a class="button button-primary" href="{% url 'user:profile_edit' %}">Edit profile <span aria-hidden="true">↗</span></a>
+        </section>
+        <aside class="settings-card">
+            <span class="settings-icon" aria-hidden="true">⌘</span>
+            <span class="panel-kicker">KEEP IT SECURE</span>
+            <h2>Your account, protected.</h2>
+            <p>Use a strong password and update it whenever you need to.</p>
+            <a class="text-link" href="{% url 'user:password_change' %}">Change password <span aria-hidden="true">→</span></a>
+            <div class="settings-divider"></div>
+            <span class="settings-icon settings-icon-light" aria-hidden="true">↗</span>
+            <span class="panel-kicker">BACK TO YOUR MONEY</span>
+            <h2>Keep your momentum.</h2>
+            <p>Head back to your expenses and pick up where you left off.</p>
+            <a class="text-link" href="{% url 'expense:dashboard' %}">Go to expenses <span aria-hidden="true">→</span></a>
+        </aside>
+    </div>
+</section>
+{% endblock %}

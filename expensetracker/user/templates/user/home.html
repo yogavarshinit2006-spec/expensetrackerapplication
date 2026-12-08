@@ -1,0 +1,52 @@
+{% extends "user/base.html" %}
+{% block title %}Welcome · Pocketwise{% endblock %}
+{% block content %}
+<section class="hero">
+    <div class="hero-copy">
+        <span class="eyebrow"><span class="eyebrow-dot"></span> A calmer way to manage money</span>
+        {% if user.is_authenticated %}
+            <h1>Good to see you,<br><em>{{ user.first_name|default:user.username }}.</em></h1>
+            <p class="hero-description">Your financial picture starts with one small step. Pick up where you left off or take a look at your account.</p>
+            <div class="hero-actions">
+                <a class="button button-primary" href="{% url 'expense:dashboard' %}">Go to expenses <span aria-hidden="true">↗</span></a>
+                <a class="button button-quiet" href="{% url 'user:profile' %}">View your account</a>
+            </div>
+        {% else %}
+            <h1>Your money,<br><em>in focus.</em></h1>
+            <p class="hero-description">A thoughtful space to make sense of your finances. Keep your details in one place and build a clearer picture, one day at a time.</p>
+            <div class="hero-actions">
+                <a class="button button-primary" href="{% url 'user:register' %}">Get started <span aria-hidden="true">↗</span></a>
+                <a class="button button-quiet" href="{% url 'user:login' %}">I already have an account</a>
+            </div>
+        {% endif %}
+        <div class="hero-note"><span class="note-check" aria-hidden="true">✓</span> Your account. Your information. Your pace.</div>
+    </div>
+    <div class="hero-art" aria-label="Illustration of a personal finance dashboard">
+        <div class="art-orbit orbit-one"></div>
+        <div class="art-orbit orbit-two"></div>
+        <div class="art-sun"></div>
+        <div class="art-card">
+            <div class="art-card-top"><span>YOUR MONEY SNAPSHOT</span><span class="art-menu">•••</span></div>
+            <div class="art-card-label">Looking good</div>
+            <div class="art-card-amount"><span class="art-currency">$</span>2,840<span class="art-cents">.50</span></div>
+            <div class="art-card-caption">A little progress adds up.</div>
+            <div class="chart">
+                <div class="chart-line"></div>
+                <span class="chart-point point-one"></span><span class="chart-point point-two"></span>
+                <span class="chart-point point-three"></span><span class="chart-point point-four"></span>
+                <span class="chart-point point-five"></span>
+            </div>
+            <div class="chart-days"><span>MON</span><span>TUE</span><span>WED</span><span>THU</span><span>FRI</span></div>
+            <div class="art-progress"><span class="progress-icon" aria-hidden="true">↗</span><span><strong>Small steps, real momentum</strong><small>Every choice tells a story</small></span><span class="progress-arrow">↗</span></div>
+        </div>
+        <div class="float-chip chip-top"><span class="chip-icon" aria-hidden="true">✦</span> Clearer, not complicated</div>
+        <div class="float-chip chip-bottom"><span class="chip-dot"></span> Your fresh start</div>
+        <div class="art-sparkle sparkle-one">✳</div><div class="art-sparkle sparkle-two">✦</div>
+    </div>
+</section>
+<section class="trust-strip" aria-label="Pocketwise principles">
+    <div><span class="trust-icon">◎</span><span><strong>Made for real life</strong><small>Simple tools, no fuss</small></span></div>
+    <div><span class="trust-icon">⌂</span><span><strong>Just for you</strong><small>Your own personal space</small></span></div>
+    <div><span class="trust-icon">↗</span><span><strong>Progress over pressure</strong><small>Move forward at your pace</small></span></div>
+</section>
+{% endblock %}

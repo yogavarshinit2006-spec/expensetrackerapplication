@@ -1,0 +1,9 @@
+{% extends "user/auth_form.html" %}
+{% block title %}Edit profile · Pocketwise{% endblock %}
+{% block auth_heading %}Your details,<br><em>your way.</em>{% endblock %}
+{% block auth_description %}Keep your personal information current. Your username stays the same.{% endblock %}
+{% block panel_kicker %}ACCOUNT DETAILS{% endblock %}
+{% block form_title %}Edit your profile{% endblock %}
+{% block form_intro %}Update the information connected to your account.{% endblock %}
+{% block submit_label %}Save changes{% endblock %}
+{% block extra_links %}<a href="{% url 'user:profile' %}">Back to your account</a>{% endblock %}

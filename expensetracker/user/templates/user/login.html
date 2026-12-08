@@ -1,0 +1,9 @@
+{% extends "user/auth_form.html" %}
+{% block title %}Sign in · Pocketwise{% endblock %}
+{% block auth_heading %}Welcome back<br><em>to your space.</em>{% endblock %}
+{% block auth_description %}Pick up where you left off. Your next small step is waiting.{% endblock %}
+{% block panel_kicker %}WELCOME BACK{% endblock %}
+{% block form_title %}Sign in to Pocketwise{% endblock %}
+{% block form_intro %}Use your username and password to continue.{% endblock %}
+{% block submit_label %}Sign in{% endblock %}
+{% block extra_links %}<div><a href="{% url 'user:password_reset' %}">Forgot your password?</a></div><div>New to Pocketwise? <a href="{% url 'user:register' %}">Create an account</a></div>{% endblock %}

@@ -1,0 +1,9 @@
+{% extends "user/auth_form.html" %}
+{% block title %}Create account · Pocketwise{% endblock %}
+{% block auth_heading %}A fresh start<br><em>looks good on you.</em>{% endblock %}
+{% block auth_description %}Create your personal account and bring a little more clarity to your money.{% endblock %}
+{% block panel_kicker %}GET STARTED{% endblock %}
+{% block form_title %}Create your account{% endblock %}
+{% block form_intro %}A few details and you're ready to go.{% endblock %}
+{% block submit_label %}Create account{% endblock %}
+{% block extra_links %}Already have an account? <a href="{% url 'user:login' %}">Sign in</a>{% endblock %}
