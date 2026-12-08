@@ -1,0 +1,34 @@
+{% extends "user/base.html" %}
+{% block content %}
+<section class="auth-layout">
+    <div class="auth-aside">
+        <span class="eyebrow"><span class="eyebrow-dot"></span> Your Pocketwise account</span>
+        <h1>{% block auth_heading %}A little more clarity starts here.{% endblock %}</h1>
+        <p>{% block auth_description %}A secure, personal space to keep your financial life in focus.{% endblock %}</p>
+        <div class="auth-aside-note"><span aria-hidden="true">✦</span> Less overwhelm. More confidence.</div>
+    </div>
+    <div class="auth-panel">
+        <div class="auth-panel-heading">
+            <span class="panel-kicker">{% block panel_kicker %}WELCOME{% endblock %}</span>
+            <h2>{% block form_title %}Your account{% endblock %}</h2>
+            <p>{% block form_intro %}Enter your details below to continue.{% endblock %}</p>
+        </div>
+        <form method="post" class="account-form" novalidate>
+            {% csrf_token %}
+            {% if form.non_field_errors %}
+                <div class="form-errors" role="alert">{{ form.non_field_errors }}</div>
+            {% endif %}
+            {% for field in form %}
+                <div class="form-field{% if field.errors %} has-error{% endif %}">
+                    <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                    {{ field }}
+                    {% if field.help_text %}<div class="field-help">{{ field.help_text|safe }}</div>{% endif %}
+                    {% for error in field.errors %}<div class="field-error" role="alert">{{ error }}</div>{% endfor %}
+                </div>
+            {% endfor %}
+            <button type="submit" class="button button-primary button-full">{% block submit_label %}Continue{% endblock %}<span aria-hidden="true">↗</span></button>
+        </form>
+        <div class="auth-extra">{% block extra_links %}{% endblock %}</div>
+    </div>
+</section>
+{% endblock %}

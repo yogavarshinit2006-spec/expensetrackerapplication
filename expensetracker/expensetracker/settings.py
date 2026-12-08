@@ -18,6 +18,7 @@ INSTALLED_APPS = [
     "django.contrib.messages",
     "django.contrib.staticfiles",
     "expense.apps.ExpenseConfig",
+    "user.apps.UserConfig",
 ]
 
 MIDDLEWARE = [
@@ -55,6 +56,14 @@ DATABASES = {
         "NAME": BASE_DIR / "db.sqlite3",
     }
 }
+
+LOGIN_URL = "user:login"
+LOGIN_REDIRECT_URL = "user:home"
+LOGOUT_REDIRECT_URL = "user:home"
+EMAIL_BACKEND = os.environ.get(
+    "DJANGO_EMAIL_BACKEND",
+    "django.core.mail.backends.console.EmailBackend",
+)
 
 AUTH_PASSWORD_VALIDATORS = [
     {"NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator"},
