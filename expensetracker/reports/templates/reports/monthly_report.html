@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 {% extends "reports/base.html" %}
 {% block title %}Monthly report{% endblock %}
 {% block content %}
@@ -21,5 +22,67 @@
     <div class="table-responsive"><table class="table"><thead><tr><th class="ps-4">Month</th><th class="text-end">Total expenses</th><th class="text-end">Total income</th><th class="text-end pe-4">Balance</th></tr></thead><tbody>
         <tr><td class="ps-4 fw-semibold">{{ period_label }}</td><td class="text-end">₹{{ total_expenses|floatformat:2 }}</td><td class="text-end">₹{{ total_income|floatformat:2 }}</td><td class="text-end pe-4 fw-semibold">₹{{ balance|floatformat:2 }}</td></tr>
     </tbody></table></div>
+=======
+{% extends 'reports/base.html' %}
+
+{% block title %}Monthly report{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+    <div>
+        <p class="eyebrow mb-2">MONTHLY SUMMARY</p>
+        <h1 class="page-title mb-1">Monthly report</h1>
+        <p class="text-secondary mb-0">Income and expenses grouped by day for {{ report_month }} {{ report_year }}.</p>
+    </div>
+    {% if form.is_bound and form.is_valid %}
+    <form method="get" class="d-flex gap-2">
+        <input type="hidden" name="month" value="{{ form.cleaned_data.month }}">
+        <input type="hidden" name="year" value="{{ form.cleaned_data.year }}">
+        <button class="btn btn-outline-success" name="format" value="xlsx">Download Excel</button>
+        <button class="btn btn-outline-danger" name="format" value="pdf">Download PDF</button>
+    </form>
+    {% endif %}
+</div>
+
+<section class="panel-card mb-4">
+    <form method="get" class="row g-3 align-items-end">
+        <div class="col-sm-5 col-lg-3">
+            <label class="form-label" for="{{ form.month.id_for_label }}">Month</label>
+            {{ form.month }}
+        </div>
+        <div class="col-sm-4 col-lg-2">
+            <label class="form-label" for="{{ form.year.id_for_label }}">Year</label>
+            {{ form.year }}
+        </div>
+        <div class="col-sm-3">
+            <button class="btn btn-primary" type="submit">View report</button>
+        </div>
+        {% if form.errors %}<div class="col-12"><div class="alert alert-warning mb-0">Enter a valid month and year.</div></div>{% endif %}
+    </form>
+</section>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-4"><div class="mini-summary"><span>Total expense</span><strong>${{ total_expense|floatformat:2 }}</strong></div></div>
+    <div class="col-md-4"><div class="mini-summary"><span>Total income</span><strong>${{ total_income|floatformat:2 }}</strong></div></div>
+    <div class="col-md-4"><div class="mini-summary"><span>Balance</span><strong>${{ balance|floatformat:2 }}</strong></div></div>
+</div>
+
+<section class="panel-card p-0 overflow-hidden">
+    <div class="section-heading px-4 pt-4">
+        <div><h2 class="h5 mb-1">{{ report_month }} {{ report_year }} totals</h2><p class="text-secondary small mb-0">Daily totals for days with recorded activity</p></div>
+    </div>
+    <div class="table-responsive">
+        <table class="table report-table align-middle mb-0">
+            <thead><tr><th>Date</th><th class="text-end">Expense</th><th class="text-end">Income</th><th class="text-end">Balance</th></tr></thead>
+            <tbody>
+            {% for day, expense, income, day_balance in rows %}
+                <tr><td>{{ day|date:"M j, Y" }}</td><td class="text-end">${{ expense|floatformat:2 }}</td><td class="text-end">${{ income|floatformat:2 }}</td><td class="text-end fw-semibold">${{ day_balance|floatformat:2 }}</td></tr>
+            {% empty %}
+                <tr><td colspan="4" class="empty-state">No income or expenses recorded for this month.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+>>>>>>> eeadab6 (report module completed)
 </section>
 {% endblock %}

@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 {% extends "reports/base.html" %}
 {% block title %}Reports overview{% endblock %}
 {% block content %}
@@ -53,10 +54,50 @@
             </div>
             <div class="metric-value">₹{{ balance|floatformat:2 }}</div>
             <div class="small muted mt-1">Income minus expenses</div>
+=======
+{% extends 'reports/base.html' %}
+
+{% block title %}Reports dashboard{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+    <div>
+        <p class="eyebrow mb-2">YOUR FINANCES AT A GLANCE</p>
+        <h1 class="page-title mb-1">Reports dashboard</h1>
+        <p class="text-secondary mb-0">A clear summary of your recorded income and expenses.</p>
+    </div>
+    <div class="d-flex gap-2">
+        <a class="btn btn-outline-success" href="{% url 'reports:dashboard' %}?format=xlsx">Download Excel</a>
+        <a class="btn btn-outline-danger" href="{% url 'reports:dashboard' %}?format=pdf">Download PDF</a>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <section class="summary-card expense-card h-100">
+            <span class="summary-label">Total expense</span>
+            <strong class="summary-value">${{ total_expense|floatformat:2 }}</strong>
+            <span class="summary-note">Across all recorded expenses</span>
+        </section>
+    </div>
+    <div class="col-md-4">
+        <section class="summary-card income-card h-100">
+            <span class="summary-label">Total income</span>
+            <strong class="summary-value">${{ total_income|floatformat:2 }}</strong>
+            <span class="summary-note">Across all recorded income</span>
+        </section>
+    </div>
+    <div class="col-md-4">
+        <section class="summary-card balance-card h-100">
+            <span class="summary-label">Balance</span>
+            <strong class="summary-value">${{ balance|floatformat:2 }}</strong>
+            <span class="summary-note">Income minus expenses</span>
+>>>>>>> eeadab6 (report module completed)
         </section>
     </div>
 </div>
 
+<<<<<<< HEAD
 <section class="card p-4">
     <h2 class="h5 fw-bold mb-1">Explore reports</h2>
     <p class="small muted mb-3">Choose a report to filter and review your transactions.</p>
@@ -66,4 +107,62 @@
         <div class="col-md-4"><a class="text-decoration-none" href="{% url 'reports:category_report' %}"><div class="border rounded-3 p-3 h-100"><div class="fw-semibold text-dark">Category report <i class="bi bi-arrow-up-right float-end"></i></div><div class="small muted mt-2">View the total recorded for a selected category.</div></div></a></div>
     </div>
 </section>
+=======
+<div class="row g-4">
+    <div class="col-lg-7">
+        <section class="panel-card h-100">
+            <div class="section-heading">
+                <div>
+                    <h2 class="h5 mb-1">Recent expenses</h2>
+                    <p class="text-secondary small mb-0">Your latest recorded expense entries</p>
+                </div>
+                <a class="btn btn-sm btn-light" href="{% url 'reports:expense_report' %}">View all</a>
+            </div>
+            <div class="table-responsive">
+                <table class="table report-table align-middle mb-0">
+                    <thead><tr><th>Description</th><th>Category</th><th>Date</th><th class="text-end">Amount</th></tr></thead>
+                    <tbody>
+                    {% for expense in recent_expenses %}
+                        <tr>
+                            <td class="fw-semibold">{{ expense.description }}</td>
+                            <td><span class="category-pill">{{ expense.category.name }}</span></td>
+                            <td>{{ expense.date|date:"M j, Y" }}</td>
+                            <td class="text-end fw-semibold">${{ expense.amount|floatformat:2 }}</td>
+                        </tr>
+                    {% empty %}
+                        <tr><td colspan="4" class="empty-state">No expenses recorded yet.</td></tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </div>
+    <div class="col-lg-5">
+        <section class="panel-card h-100">
+            <div class="section-heading">
+                <div>
+                    <h2 class="h5 mb-1">Recent income</h2>
+                    <p class="text-secondary small mb-0">Your latest recorded income entries</p>
+                </div>
+            </div>
+            <div class="table-responsive">
+                <table class="table report-table align-middle mb-0">
+                    <thead><tr><th>Description</th><th>Date</th><th class="text-end">Amount</th></tr></thead>
+                    <tbody>
+                    {% for entry in recent_income %}
+                        <tr>
+                            <td class="fw-semibold">{{ entry.description|default:"Income" }}</td>
+                            <td>{{ entry.date|date:"M j, Y" }}</td>
+                            <td class="text-end fw-semibold">${{ entry.amount|floatformat:2 }}</td>
+                        </tr>
+                    {% empty %}
+                        <tr><td colspan="3" class="empty-state">No income recorded yet.</td></tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </div>
+</div>
+>>>>>>> eeadab6 (report module completed)
 {% endblock %}

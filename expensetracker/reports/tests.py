@@ -1,5 +1,6 @@
 from datetime import date
 from decimal import Decimal
+<<<<<<< HEAD
 from io import BytesIO
 from unittest.mock import patch
 from xml.etree import ElementTree
@@ -189,3 +190,116 @@ class ReportsWithTransactionSourcesTests(TestCase):
         self.assertEqual(response.context["total_expenses"], Decimal("12.00"))
         self.assertEqual(response.context["total_income"], Decimal("100.00"))
         self.assertEqual(response.context["balance"], Decimal("88.00"))
+=======
+
+from django.test import TestCase
+from django.urls import reverse
+
+from .models import Category, Expense, Income
+
+
+class ReportViewsTests(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        cls.food = Category.objects.create(name='Food')
+        cls.travel = Category.objects.create(name='Travel')
+        Expense.objects.create(
+            description='Market groceries',
+            amount=Decimal('25.50'),
+            date=date(2025, 3, 5),
+            category=cls.food,
+        )
+        Expense.objects.create(
+            description='Bus fare',
+            amount=Decimal('10.00'),
+            date=date(2025, 3, 8),
+            category=cls.travel,
+        )
+        Expense.objects.create(
+            description='Coffee',
+            amount=Decimal('4.00'),
+            date=date(2025, 4, 2),
+            category=cls.food,
+        )
+        Income.objects.create(amount=Decimal('100.00'), date=date(2025, 3, 5), description='Pay')
+
+    def test_dashboard_totals_and_balance(self):
+        response = self.client.get(reverse('reports:dashboard'))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.context['total_expense'], Decimal('39.50'))
+        self.assertEqual(response.context['total_income'], Decimal('100.00'))
+        self.assertEqual(response.context['balance'], Decimal('60.50'))
+
+    def test_expense_filters_combine(self):
+        response = self.client.get(reverse('reports:expense_report'), {
+            'start_date': '2025-03-01',
+            'end_date': '2025-03-31',
+            'category': self.food.pk,
+            'search': 'market',
+        })
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.context['result_count'], 1)
+        self.assertEqual(response.context['total'], Decimal('25.50'))
+        self.assertContains(response, 'Market groceries')
+        self.assertNotContains(response, 'Bus fare')
+
+    def test_invalid_date_range_shows_no_results(self):
+        response = self.client.get(reverse('reports:expense_report'), {
+            'start_date': '2025-04-01',
+            'end_date': '2025-03-01',
+        })
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.context['result_count'], 0)
+        self.assertTrue(response.context['form'].errors)
+
+    def test_expense_pagination_preserves_filters_and_advances_page(self):
+        for index in range(24):
+            Expense.objects.create(
+                description=f'Extra expense {index}',
+                amount=Decimal('1.00'),
+                date=date(2025, 3, 10),
+                category=self.food,
+            )
+
+        response = self.client.get(reverse('reports:expense_report'), {
+            'category': self.food.pk,
+            'page': 1,
+        })
+
+        self.assertEqual(response.status_code, 200)
+        self.assertIn(f'category={self.food.pk}', response.context['next_page_url'])
+        self.assertIn('page=2', response.context['next_page_url'])
+
+    def test_monthly_report_groups_expense_and_income_by_day(self):
+        response = self.client.get(reverse('reports:monthly_report'), {'month': 3, 'year': 2025})
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.context['total_expense'], Decimal('35.50'))
+        self.assertEqual(response.context['total_income'], Decimal('100.00'))
+        self.assertEqual(len(response.context['rows']), 2)
+
+    def test_category_report_has_selected_category_total(self):
+        response = self.client.get(reverse('reports:category_report'), {'category': self.food.pk})
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.context['total'], Decimal('29.50'))
+        self.assertEqual(response.context['result_count'], 2)
+
+    def test_exports_are_downloads(self):
+        response = self.client.get(reverse('reports:expense_report'), {'format': 'xlsx'})
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(
+            response['Content-Type'],
+            'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        )
+
+        response = self.client.get(reverse('reports:category_report'), {
+            'category': self.food.pk,
+            'format': 'pdf',
+        })
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response['Content-Type'], 'application/pdf')
+>>>>>>> eeadab6 (report module completed)

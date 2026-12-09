@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 {% extends "reports/base.html" %}
 {% block title %}Category report{% endblock %}
 {% block content %}
@@ -18,4 +19,62 @@
     {% if result_category %}<div class="table-responsive"><table class="table"><thead><tr><th class="ps-4">Category</th><th>Transactions</th><th class="text-end pe-4">Total expenses</th></tr></thead><tbody><tr><td class="ps-4 fw-semibold">{{ result_category }}</td><td>{{ count }}</td><td class="text-end pe-4 fw-semibold">₹{{ total|floatformat:2 }}</td></tr></tbody></table></div>
     {% else %}<div class="empty-state"><div class="empty-icon"><i class="bi bi-tags"></i></div><h3 class="h6 fw-bold text-dark">Select a category</h3><p class="small mb-0">{% if expense_message %}Category data is unavailable until the expense app is connected.{% else %}Choose a category to see its total.{% endif %}</p></div>{% endif %}
 </section>
+=======
+{% extends 'reports/base.html' %}
+
+{% block title %}Category report{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+    <div>
+        <p class="eyebrow mb-2">CATEGORY SUMMARY</p>
+        <h1 class="page-title mb-1">Category wise report</h1>
+        <p class="text-secondary mb-0">Review expense records and their total for a selected category.</p>
+    </div>
+    {% if category %}
+    <form method="get" class="d-flex gap-2">
+        <input type="hidden" name="category" value="{{ category.pk }}">
+        <button class="btn btn-outline-success" name="format" value="xlsx">Download Excel</button>
+        <button class="btn btn-outline-danger" name="format" value="pdf">Download PDF</button>
+    </form>
+    {% endif %}
+</div>
+
+<section class="panel-card mb-4">
+    <form method="get" class="row g-3 align-items-end">
+        <div class="col-sm-8 col-lg-5">
+            <label class="form-label" for="{{ form.category.id_for_label }}">Category</label>
+            {{ form.category }}
+        </div>
+        <div class="col-sm-4"><button class="btn btn-primary" type="submit">View report</button></div>
+        {% if form.errors %}<div class="col-12"><div class="alert alert-warning mb-0">Choose an available category.</div></div>{% endif %}
+    </form>
+</section>
+
+{% if category %}
+<div class="row g-3 mb-4">
+    <div class="col-md-6"><div class="mini-summary"><span>{{ category.name }} total</span><strong>${{ total|floatformat:2 }}</strong></div></div>
+    <div class="col-md-6"><div class="mini-summary"><span>Expense records</span><strong>{{ result_count }}</strong></div></div>
+</div>
+<section class="panel-card p-0 overflow-hidden">
+    <div class="section-heading px-4 pt-4">
+        <div><h2 class="h5 mb-1">{{ category.name }} expenses</h2><p class="text-secondary small mb-0">All expenses recorded in this category</p></div>
+    </div>
+    <div class="table-responsive">
+        <table class="table report-table align-middle mb-0">
+            <thead><tr><th>Date</th><th>Description</th><th class="text-end">Amount</th></tr></thead>
+            <tbody>
+            {% for expense in expenses %}
+                <tr><td>{{ expense.date|date:"M j, Y" }}</td><td class="fw-semibold">{{ expense.description }}</td><td class="text-end fw-semibold">${{ expense.amount|floatformat:2 }}</td></tr>
+            {% empty %}
+                <tr><td colspan="3" class="empty-state">No expenses are recorded in this category.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% else %}
+<section class="panel-card empty-state">Choose a category above to view its report.</section>
+{% endif %}
+>>>>>>> eeadab6 (report module completed)
 {% endblock %}

@@ -20,7 +20,11 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # See https://docs.djangoproject.com/en/6.1/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
+<<<<<<< HEAD
 SECRET_KEY = 'django-insecure-u8i@o0yqwv4ycekp&ja6r5$g^6_6gj2=%*5)cgvwy6%xv=p*3b'
+=======
+SECRET_KEY = 'django-insecure-5gd#z)w(1^-84gt(u@q=3+ta5^t)=k2l3)1*4j59iid2%z#7_*'
+>>>>>>> eeadab6 (report module completed)
 
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
@@ -37,7 +41,10 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
+<<<<<<< HEAD
     'income.apps.IncomeConfig',
+=======
+>>>>>>> eeadab6 (report module completed)
     'reports.apps.ReportsConfig',
 ]
 

@@ -19,6 +19,11 @@ from django.urls import include, path
 
 urlpatterns = [
     path('admin/', admin.site.urls),
+<<<<<<< HEAD
     path('reports/', include('reports.urls')),
     path('income/', include('income.urls'))
 ]
+=======
+    path('', include('reports.urls')),
+]
+>>>>>>> eeadab6 (report module completed)

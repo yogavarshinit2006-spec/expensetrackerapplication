@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 {% extends "reports/base.html" %}
 {% block title %}All expenses{% endblock %}
 {% block content %}
@@ -41,6 +42,84 @@
         {% if page.has_previous %}<a class="btn btn-sm btn-outline-secondary" href="?page={{ page.previous_page_number }}&start_date={{ form.start_date.value|default:'' }}&end_date={{ form.end_date.value|default:'' }}&category={{ form.category.value|default:'' }}&search={{ form.search.value|default:'' }}">Previous</a>{% else %}<span></span>{% endif %}
         {% if page.has_next %}<a class="btn btn-sm btn-outline-secondary" href="?page={{ page.next_page_number }}&start_date={{ form.start_date.value|default:'' }}&end_date={{ form.end_date.value|default:'' }}&category={{ form.category.value|default:'' }}&search={{ form.search.value|default:'' }}">Next</a>{% endif %}
     </div>
+=======
+{% extends 'reports/base.html' %}
+
+{% block title %}All expenses{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+    <div>
+        <p class="eyebrow mb-2">EXPENSES</p>
+        <h1 class="page-title mb-1">All expenses</h1>
+        <p class="text-secondary mb-0">Filter and review your expense records.</p>
+    </div>
+    <div class="d-flex gap-2">
+        <form method="get" class="d-flex gap-2">
+            {% for key, value in request.GET.items %}
+                {% if key != 'page' and key != 'format' %}<input type="hidden" name="{{ key }}" value="{{ value }}">{% endif %}
+            {% endfor %}
+            <button class="btn btn-outline-success" name="format" value="xlsx">Download Excel</button>
+            <button class="btn btn-outline-danger" name="format" value="pdf">Download PDF</button>
+        </form>
+    </div>
+</div>
+
+<section class="panel-card mb-4">
+    <form method="get">
+        <div class="row g-3 align-items-end">
+            <div class="col-sm-6 col-lg-2"><label class="form-label" for="{{ form.start_date.id_for_label }}">From</label>{{ form.start_date }}</div>
+            <div class="col-sm-6 col-lg-2"><label class="form-label" for="{{ form.end_date.id_for_label }}">To</label>{{ form.end_date }}</div>
+            <div class="col-sm-6 col-lg-3"><label class="form-label" for="{{ form.category.id_for_label }}">Category</label>{{ form.category }}</div>
+            <div class="col-sm-6 col-lg-3"><label class="form-label" for="{{ form.search.id_for_label }}">Description</label>{{ form.search }}</div>
+            <div class="col-lg-2 d-flex gap-2">
+                <button class="btn btn-primary flex-grow-1" type="submit">Apply</button>
+                <a class="btn btn-light" href="{% url 'reports:expense_report' %}">Clear</a>
+            </div>
+        </div>
+        {% if form.errors %}
+            <div class="alert alert-warning mt-3 mb-0">Check the date filters. The start date must not be after the end date.</div>
+        {% endif %}
+    </form>
+</section>
+
+<section class="panel-card p-0 overflow-hidden">
+    <div class="section-heading px-4 pt-4">
+        <div>
+            <h2 class="h5 mb-1">Expense records</h2>
+            <p class="text-secondary small mb-0">{{ result_count }} result{{ result_count|pluralize }} · total ${{ total|floatformat:2 }}</p>
+        </div>
+    </div>
+    <div class="table-responsive">
+        <table class="table report-table align-middle mb-0">
+            <thead><tr><th>Date</th><th>Description</th><th>Category</th><th class="text-end">Amount</th></tr></thead>
+            <tbody>
+            {% for expense in page_obj %}
+                <tr>
+                    <td>{{ expense.date|date:"M j, Y" }}</td>
+                    <td class="fw-semibold">{{ expense.description }}</td>
+                    <td><span class="category-pill">{{ expense.category.name }}</span></td>
+                    <td class="text-end fw-semibold">${{ expense.amount|floatformat:2 }}</td>
+                </tr>
+            {% empty %}
+                <tr><td colspan="4" class="empty-state">No expenses match these filters.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% if page_obj.has_other_pages %}
+        <nav class="p-3" aria-label="Expense pages">
+            <ul class="pagination justify-content-end mb-0">
+                {% if page_obj.has_previous %}
+                    <li class="page-item"><a class="page-link" href="{{ previous_page_url }}">Previous</a></li>
+                {% endif %}
+                <li class="page-item disabled"><span class="page-link">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span></li>
+                {% if page_obj.has_next %}
+                    <li class="page-item"><a class="page-link" href="{{ next_page_url }}">Next</a></li>
+                {% endif %}
+            </ul>
+        </nav>
+>>>>>>> eeadab6 (report module completed)
     {% endif %}
 </section>
 {% endblock %}

@@ -1,0 +1,188 @@
+:root {
+    --ink: #243b53;
+    --muted: #627d98;
+    --teal: #167d78;
+    --line: #e6edf2;
+    --surface: #ffffff;
+    --canvas: #f5f8fa;
+}
+
+body {
+    min-height: 100vh;
+    background: var(--canvas);
+    color: var(--ink);
+    font-family: Inter, "Segoe UI", Arial, sans-serif;
+}
+
+.app-navbar {
+    background: linear-gradient(110deg, #173b57, #176b70);
+    box-shadow: 0 3px 14px rgba(27, 55, 75, .12);
+}
+
+.app-navbar .nav-link {
+    color: rgba(255, 255, 255, .82);
+    padding-left: .85rem;
+    padding-right: .85rem;
+}
+
+.app-navbar .nav-link:hover,
+.app-navbar .nav-link:focus {
+    color: #fff;
+}
+
+.page-title {
+    color: var(--ink);
+    font-size: clamp(1.7rem, 3vw, 2.25rem);
+    font-weight: 750;
+    letter-spacing: -.04em;
+}
+
+.eyebrow {
+    color: var(--teal);
+    font-size: .72rem;
+    font-weight: 800;
+    letter-spacing: .12em;
+}
+
+.summary-card,
+.panel-card,
+.mini-summary {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    box-shadow: 0 5px 18px rgba(36, 59, 83, .045);
+}
+
+.summary-card {
+    display: flex;
+    flex-direction: column;
+    gap: .45rem;
+    min-height: 160px;
+    padding: 1.35rem 1.5rem;
+    border-top: 3px solid var(--teal);
+}
+
+.expense-card { border-top-color: #e27a62; }
+.income-card { border-top-color: #38a886; }
+.balance-card { border-top-color: #5b86d6; }
+
+.summary-label,
+.mini-summary span {
+    color: var(--muted);
+    font-size: .9rem;
+    font-weight: 600;
+}
+
+.summary-value,
+.mini-summary strong {
+    color: var(--ink);
+    font-size: 1.8rem;
+    font-weight: 750;
+    letter-spacing: -.04em;
+}
+
+.summary-note {
+    color: #829ab1;
+    font-size: .82rem;
+}
+
+.panel-card {
+    padding: 1.35rem;
+}
+
+.section-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1rem;
+}
+
+.report-table {
+    --bs-table-bg: transparent;
+    color: var(--ink);
+}
+
+.report-table thead th {
+    background: #f7fafb;
+    border-bottom: 1px solid var(--line);
+    color: var(--muted);
+    font-size: .75rem;
+    font-weight: 700;
+    letter-spacing: .04em;
+    padding: .8rem 1rem;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+.report-table tbody td {
+    border-color: #edf2f5;
+    padding: .85rem 1rem;
+}
+
+.category-pill {
+    display: inline-block;
+    border-radius: 999px;
+    background: #e8f4f3;
+    color: #176b70;
+    font-size: .78rem;
+    font-weight: 650;
+    padding: .28rem .65rem;
+}
+
+.mini-summary {
+    display: flex;
+    flex-direction: column;
+    gap: .35rem;
+    padding: 1.1rem 1.3rem;
+}
+
+.mini-summary strong {
+    font-size: 1.45rem;
+}
+
+.empty-state {
+    color: #829ab1;
+    padding: 2rem !important;
+    text-align: center;
+}
+
+.form-control,
+.form-select {
+    border-color: #d9e2ec;
+    border-radius: 8px;
+    min-height: 42px;
+}
+
+.form-control:focus,
+.form-select:focus {
+    border-color: #55aaa4;
+    box-shadow: 0 0 0 .2rem rgba(22, 125, 120, .12);
+}
+
+.form-label {
+    color: #486581;
+    font-size: .86rem;
+    font-weight: 650;
+}
+
+.btn-primary {
+    background: var(--teal);
+    border-color: var(--teal);
+}
+
+.btn-primary:hover,
+.btn-primary:focus {
+    background: #116762;
+    border-color: #116762;
+}
+
+@media (max-width: 575.98px) {
+    main.container {
+        padding-top: 1.5rem !important;
+    }
+
+    .summary-card {
+        min-height: 140px;
+    }
+}

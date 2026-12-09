@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 """Read-only reports over transaction models owned by the other applications."""
 
 from dataclasses import dataclass
@@ -445,10 +446,227 @@ def expense_report(request):
             "expense_message": expense_message,
         },
     )
+=======
+from calendar import month_name
+from decimal import Decimal
+from io import BytesIO
+from xml.sax.saxutils import escape
+
+from django.core.paginator import Paginator
+from django.db.models import Sum
+from django.http import HttpResponse, HttpResponseBadRequest
+from django.shortcuts import render
+from django.utils import timezone
+from django.utils.text import slugify
+
+from .forms import CategoryReportForm, ExpenseFilterForm, MonthlyReportForm
+from .models import Expense, Income
+
+
+ZERO = Decimal('0.00')
+
+
+def _money_total(queryset, field='amount'):
+    """Return a Decimal total, including zero when there are no records."""
+    return queryset.aggregate(total=Sum(field))['total'] or ZERO
+
+
+def _export_response(request, title, summaries, headers, rows):
+    """Build a PDF or Excel response for the current report data."""
+    export_format = request.GET.get('format', '').lower()
+    if export_format not in ('pdf', 'xlsx'):
+        return HttpResponseBadRequest('Choose a supported export format: pdf or xlsx.')
+
+    filename = slugify(title) or 'report'
+    if export_format == 'xlsx':
+        from openpyxl import Workbook
+        from openpyxl.styles import Font, PatternFill
+
+        workbook = Workbook()
+        sheet = workbook.active
+        sheet.title = 'Report'
+        sheet.append([title])
+        sheet['A1'].font = Font(bold=True, size=16, color='FFFFFF')
+        sheet['A1'].fill = PatternFill('solid', fgColor='243B53')
+        for label, value in summaries:
+            sheet.append([label, value])
+        sheet.append([])
+        sheet.append(headers)
+        header_row = sheet.max_row
+        for cell in sheet[header_row]:
+            cell.font = Font(bold=True, color='FFFFFF')
+            cell.fill = PatternFill('solid', fgColor='167D78')
+        for row in rows:
+            sheet.append(list(row))
+        sheet.freeze_panes = f'A{header_row + 1}'
+        sheet.auto_filter.ref = f'A{header_row}:{chr(64 + len(headers))}{sheet.max_row}'
+        for column in sheet.columns:
+            width = max(len(str(cell.value or '')) for cell in column)
+            sheet.column_dimensions[column[0].column_letter].width = min(width + 3, 42)
+
+        output = BytesIO()
+        workbook.save(output)
+        response = HttpResponse(
+            output.getvalue(),
+            content_type='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        )
+        response['Content-Disposition'] = f'attachment; filename="{filename}.xlsx"'
+        return response
+
+    from reportlab.lib import colors
+    from reportlab.lib.pagesizes import A4, landscape
+    from reportlab.lib.styles import getSampleStyleSheet
+    from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
+
+    output = BytesIO()
+    document = SimpleDocTemplate(
+        output,
+        pagesize=landscape(A4),
+        rightMargin=32,
+        leftMargin=32,
+        topMargin=32,
+        bottomMargin=32,
+    )
+    styles = getSampleStyleSheet()
+    content = [Paragraph(escape(str(title)), styles['Title']), Spacer(1, 12)]
+    if summaries:
+        summary_table = Table([[label, value] for label, value in summaries])
+        summary_table.setStyle(TableStyle([
+            ('BACKGROUND', (0, 0), (0, -1), colors.HexColor('#e8f4f3')),
+            ('TEXTCOLOR', (0, 0), (-1, -1), colors.HexColor('#243b53')),
+            ('GRID', (0, 0), (-1, -1), 0.4, colors.HexColor('#d9e2ec')),
+            ('PADDING', (0, 0), (-1, -1), 7),
+        ]))
+        content.extend([summary_table, Spacer(1, 14)])
+    table_data = [headers] + [[str(value) for value in row] for row in rows]
+    report_table = Table(table_data, repeatRows=1)
+    report_table.setStyle(TableStyle([
+        ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor('#167d78')),
+        ('TEXTCOLOR', (0, 0), (-1, 0), colors.white),
+        ('GRID', (0, 0), (-1, -1), 0.4, colors.HexColor('#d9e2ec')),
+        ('ROWBACKGROUNDS', (0, 1), (-1, -1), [colors.white, colors.HexColor('#f5f8fa')]),
+        ('PADDING', (0, 0), (-1, -1), 6),
+    ]))
+    content.append(report_table)
+    document.build(content)
+    response = HttpResponse(output.getvalue(), content_type='application/pdf')
+    response['Content-Disposition'] = f'attachment; filename="{filename}.pdf"'
+    return response
+
+
+def dashboard(request):
+    expenses = Expense.objects.select_related('category').all()
+    income = Income.objects.all()
+    total_expense = _money_total(expenses)
+    total_income = _money_total(income)
+    balance = total_income - total_expense
+    summaries = [
+        ('Total expense', total_expense),
+        ('Total income', total_income),
+        ('Balance', balance),
+    ]
+    if 'format' in request.GET:
+        return _export_response(
+            request,
+            'Reports dashboard',
+            summaries,
+            ('Metric', 'Amount'),
+            summaries,
+        )
+    context = {
+        'total_expense': total_expense,
+        'total_income': total_income,
+        'balance': balance,
+        'recent_expenses': expenses[:5],
+        'recent_income': income[:5],
+    }
+    return render(request, 'reports/dashboard.html', context)
+
+
+def _filtered_expenses(form):
+    expenses = Expense.objects.select_related('category').all()
+    if not form.is_valid():
+        return expenses.none()
+    data = form.cleaned_data
+    if data.get('start_date'):
+        expenses = expenses.filter(date__gte=data['start_date'])
+    if data.get('end_date'):
+        expenses = expenses.filter(date__lte=data['end_date'])
+    if data.get('category'):
+        expenses = expenses.filter(category=data['category'])
+    if data.get('search'):
+        expenses = expenses.filter(description__icontains=data['search'])
+    return expenses
+
+
+def expense_report(request):
+    form = ExpenseFilterForm(request.GET or None)
+    expenses = _filtered_expenses(form)
+    total = _money_total(expenses)
+    if 'format' in request.GET:
+        if not form.is_valid():
+            return HttpResponseBadRequest('Correct the filters before downloading this report.')
+        return _export_response(
+            request,
+            'All expenses report',
+            [('Matching expenses', expenses.count()), ('Total amount', total)],
+            ('Date', 'Description', 'Category', 'Amount'),
+            [
+                (expense.date, expense.description, expense.category.name, expense.amount)
+                for expense in expenses
+            ],
+        )
+    page = Paginator(expenses, 25).get_page(request.GET.get('page'))
+    query_params = request.GET.copy()
+    query_params.pop('page', None)
+    if page.has_previous():
+        query_params['page'] = page.previous_page_number()
+        previous_page_url = f'{request.path}?{query_params.urlencode()}'
+    else:
+        previous_page_url = ''
+    if page.has_next():
+        query_params['page'] = page.next_page_number()
+        next_page_url = f'{request.path}?{query_params.urlencode()}'
+    else:
+        next_page_url = ''
+    return render(request, 'reports/expense_report.html', {
+        'form': form,
+        'page_obj': page,
+        'total': total,
+        'result_count': expenses.count(),
+        'previous_page_url': previous_page_url,
+        'next_page_url': next_page_url,
+    })
+
+
+def _monthly_data(month, year):
+    """Combine expense and income totals by day for the selected month."""
+    expenses = (
+        Expense.objects.filter(date__year=year, date__month=month)
+        .values('date')
+        .annotate(total=Sum('amount'))
+    )
+    incomes = (
+        Income.objects.filter(date__year=year, date__month=month)
+        .values('date')
+        .annotate(total=Sum('amount'))
+    )
+    daily = {}
+    for row in expenses:
+        daily[row['date']] = {'expense': row['total'] or ZERO, 'income': ZERO}
+    for row in incomes:
+        daily.setdefault(row['date'], {'expense': ZERO, 'income': ZERO})['income'] = row['total'] or ZERO
+    rows = [
+        (day, values['expense'], values['income'], values['income'] - values['expense'])
+        for day, values in sorted(daily.items())
+    ]
+    return rows
+>>>>>>> eeadab6 (report module completed)
 
 
 def monthly_report(request):
     today = timezone.localdate()
+<<<<<<< HEAD
     defaults = {"month": today.month, "year": today.year}
     expense, expense_message, income, income_message = _sources()
     form = MonthlyReportForm(request.GET or None, initial=defaults)
@@ -557,3 +775,71 @@ def download_report(request, report_type):
         raise Http404("Choose PDF or Excel format.")
 
     return dashboard(request)
+=======
+    form = MonthlyReportForm(request.GET or None, initial={
+        'month': today.month,
+        'year': today.year,
+    })
+    if form.is_bound:
+        valid = form.is_valid()
+    else:
+        valid = form.is_valid()
+    month = form.cleaned_data['month'] if valid else today.month
+    year = form.cleaned_data['year'] if valid else today.year
+    if 'format' in request.GET and not valid:
+        return HttpResponseBadRequest('Choose a valid month and year before downloading this report.')
+    rows = _monthly_data(month, year) if valid or not form.is_bound else []
+    total_expense = sum((row[1] for row in rows), ZERO)
+    total_income = sum((row[2] for row in rows), ZERO)
+    summaries = [
+        ('Month', f'{month_name[month]} {year}'),
+        ('Total expense', total_expense),
+        ('Total income', total_income),
+        ('Balance', total_income - total_expense),
+    ]
+    if 'format' in request.GET and valid:
+        return _export_response(
+            request,
+            f'Monthly report {month_name[month]} {year}',
+            summaries,
+            ('Date', 'Expense', 'Income', 'Balance'),
+            rows,
+        )
+    return render(request, 'reports/monthly_report.html', {
+        'form': form,
+        'report_month': month_name[month],
+        'report_year': year,
+        'rows': rows,
+        'total_expense': total_expense,
+        'total_income': total_income,
+        'balance': total_income - total_expense,
+    })
+
+
+def category_report(request):
+    form = CategoryReportForm(request.GET or None)
+    valid = form.is_valid() if form.is_bound else False
+    category = form.cleaned_data['category'] if valid else None
+    expenses = (
+        Expense.objects.filter(category=category).select_related('category')
+        if category else Expense.objects.none()
+    )
+    total = _money_total(expenses)
+    if 'format' in request.GET:
+        if not valid:
+            return HttpResponseBadRequest('Choose a valid category before downloading.')
+        return _export_response(
+            request,
+            f'{category.name} category report',
+            [('Category', category.name), ('Total amount', total), ('Expenses', expenses.count())],
+            ('Date', 'Description', 'Amount'),
+            [(expense.date, expense.description, expense.amount) for expense in expenses],
+        )
+    return render(request, 'reports/category_report.html', {
+        'form': form,
+        'category': category,
+        'expenses': expenses,
+        'total': total,
+        'result_count': expenses.count(),
+    })
+>>>>>>> eeadab6 (report module completed)
